@@ -2,68 +2,61 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <title>Монитор статусов</title>
+    <title>Монитор статусов + Рейтинг</title>
     <style>
-        :root {
-            --primary-color: #007bff;
-            --bg-color: #f4f7f9;
-        }
+        :root { --primary-color: #007bff; --bg-color: #f4f7f9; --gold: #ffd700; }
         body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg-color); display: flex; flex-direction: column; align-items: center; padding: 20px; color: #333; }
-        
         .card { background: white; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); width: 100%; max-width: 550px; margin-bottom: 20px; }
         h2 { margin-top: 0; font-size: 1.2rem; display: flex; align-items: center; gap: 8px; }
         
-        /* Верхняя панель инфо */
         .status-info-box { background: #eef6ff; border-radius: 12px; padding: 16px; margin-bottom: 20px; border-left: 4px solid var(--primary-color); }
         .info-row { display: flex; align-items: center; gap: 10px; font-size: 0.9rem; margin: 4px 0; }
-        .info-row b { color: var(--primary-color); }
+        
+        /* Стили достижений */
+        .badge-list { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 10px; }
+        .badge { font-size: 0.7rem; padding: 3px 8px; border-radius: 12px; background: #eee; border: 1px solid #ddd; cursor: help; }
+        .badge-gold { background: #fff9c4; border-color: #fbc02d; }
 
-        /* Сетка выбора статуса */
+        /* Рейтинг */
+        .leaderboard-item { display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #eee; }
+        .rank { width: 30px; font-weight: bold; color: #888; }
+        .xp-tag { font-size: 0.8rem; color: #28a745; font-weight: bold; margin-left: 10px; }
+
         .status-grid { display: flex; flex-wrap: wrap; gap: 8px; margin: 15px 0 25px 0; }
-        .status-option { 
-            padding: 8px 16px; border: 1px solid #dee2e6; border-radius: 20px; background: white;
-            cursor: pointer; font-size: 0.9rem; transition: all 0.2s ease; display: flex; align-items: center; gap: 6px;
-        }
-        .status-option:hover { border-color: var(--primary-color); background: #f8faff; }
-        .status-option.active { background: var(--primary-color); color: white; border-color: var(--primary-color); box-shadow: 0 4px 10px rgba(0,123,255,0.2); }
-
-        /* Кнопка сохранения */
-        .btn-save { 
-            width: 100%; padding: 12px; background: var(--primary-color); color: white; border: none; 
-            border-radius: 10px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.3s;
-        }
-        .btn-save:hover { background: #0056b3; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-
-        /* Монитор группы */
+        .status-option { padding: 8px 16px; border: 1px solid #dee2e6; border-radius: 20px; background: white; cursor: pointer; font-size: 0.9rem; }
+        .status-option.active { background: var(--primary-color); color: white; }
+        .btn-save { width: 100%; padding: 12px; background: var(--primary-color); color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; }
+        
         .user-item { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f3f5; }
         .status-dot { width: 10px; height: 10px; border-radius: 50%; margin-right: 15px; }
         .username { font-weight: 600; flex-grow: 1; }
-        .status-tag { font-size: 0.75rem; color: #6c757d; background: #f8f9fa; padding: 4px 10px; border-radius: 10px; border: 1px solid #eee; }
+        .status-tag { font-size: 0.75rem; color: #6c757d; background: #f8f9fa; padding: 4px 10px; border-radius: 10px; }
     </style>
 </head>
 <body>
 
     <div class="card">
         <h2>👤 Мой профиль</h2>
-        
         <div class="status-info-box">
             <div id="authContent">Загрузка...</div>
+            <div id="myBadges" class="badge-list"></div>
         </div>
 
-        <p style="font-size: 0.85rem; color: #666; margin-bottom: 5px;">Выберите статус:</p>
         <div class="status-grid" id="statusPicker">
             <div class="status-option" onclick="prepStatus(this, '🟢 Онлайн', '#28a745')">🟢 Онлайн</div>
             <div class="status-option" onclick="prepStatus(this, '☕ Отошёл', '#ffc107')">☕ Отошёл</div>
             <div class="status-option" onclick="prepStatus(this, '🔴 Не беспокоить', '#dc3545')">🔴 Не беспокоить</div>
-            <div class="status-option" onclick="prepStatus(this, '🗓️ Встреча', '#007bff')">🗓️ Встреча</div>
-            <div class="status-option" onclick="prepStatus(this, '🍜 Обед', '#6f42c1')">🍜 Обед</div>
         </div>
-
-        <button class="btn-save" onclick="applyStatus()">Сохранить статус</button>
+        <button class="btn-save" onclick="applyStatus()">Обновить статус и опыт (+5 XP)</button>
     </div>
 
     <div class="card">
-        <h2>👥 Монитор группы</h2>
+        <h2>🏆 Топ студентов (Рейтинг XP)</h2>
+        <div id="leaderboard"></div>
+    </div>
+
+    <div class="card">
+        <h2>👥 Группа</h2>
         <div id="groupList"></div>
     </div>
 
@@ -72,49 +65,56 @@
 
     const URL = 'https://rgyuyvoiovrwnrjgrnbm.supabase.co'; 
     const KEY = 'sb_publishable_HTaSDRoIFtfeisZ_08lS0g_bFp0Zlju'; 
-
     const supabase = createClient(URL, KEY);
     
     let currentUser = null;
     let tempStatus = { text: '', color: '' };
 
+    // Словарь достижений
+    const ACHIEVEMENT_RULES = {
+        EARLY_BIRD: { id: '🐦 Ранняя пташка', desc: 'Зашел до 8:00 утра' },
+        MARATHON: { id: '🏃 Марафонец', desc: 'Многократное обновление статуса' },
+        SOCIAL: { id: '💬 Активист', desc: 'Постоянный участник' }
+    };
+
     async function checkUser() {
         const { data } = await supabase.auth.getUser();
-        const infoBox = document.querySelector('.status-info-box');
-
         if (data?.user) {
             currentUser = data.user;
             
-            infoBox.innerHTML = `
-                <div class="info-row">👨‍💻 Вы зашли как: <b>${currentUser.user_metadata.full_name || currentUser.email}</b></div>
-                <div class="info-row">📌 Текущий статус: <span id="currentStatusText">загрузка...</span></div>
-                <button id="logoutBtn" style="background:none; border:none; color:#dc3545; cursor:pointer; font-size:12px; padding:5px 0; text-decoration:underline;">Выйти из аккаунта</button>
-            `;
+            // Логика "Ранней пташки"
+            const hour = new Date().getHours();
+            let achievementsToAdd = [];
+            if (hour < 8) achievementsToAdd.push(ACHIEVEMENT_RULES.EARLY_BIRD.id);
 
-            // Оживляем кнопку выхода
-            document.getElementById('logoutBtn').addEventListener('click', async () => {
-                await supabase.auth.signOut();
-                window.location.href = window.location.origin + window.location.pathname;
-            });
+            const { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
 
-            // Обновляем профиль в базе
             await supabase.from('profiles').upsert({ 
                 id: currentUser.id, 
-                username: currentUser.user_metadata.full_name || currentUser.email 
-            }, { onConflict: 'id' });
-
-            fetchGroup();
-        } else {
-            infoBox.innerHTML = `
-                <button id="loginBtn" style="width:100%; padding:10px; cursor:pointer; border-radius:8px; border:1px solid #ddd; background:white; display:flex; align-items:center; justify-content:center; gap:8px;">
-                    <img src="https://www.google.com/favicon.ico" width="16"> Войти через Google
-                </button>
-            `;
-            document.getElementById('loginBtn').onclick = () => supabase.auth.signInWithOAuth({ 
-                provider: 'google',
-                options: { redirectTo: window.location.href }
+                username: currentUser.user_metadata.full_name || currentUser.email,
+                last_login: new Date().toISOString(),
+                achievements: Array.from(new Set([...(profile?.achievements || []), ...achievementsToAdd]))
             });
+
+            renderUI();
+            fetchData();
+        } else {
+            document.getElementById('authContent').innerHTML = `<button onclick="login()">Войти через Google</button>`;
         }
+    }
+
+    window.login = () => supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: window.location.href } });
+
+    async function renderUI() {
+        const { data: profile } = await supabase.from('profiles').select('*').eq('id', currentUser.id).single();
+        
+        document.getElementById('authContent').innerHTML = `
+            <div class="info-row"><b>${profile.username}</b></div>
+            <div class="info-row">✨ Опыт: <b>${profile.xp || 0} XP</b></div>
+        `;
+        
+        document.getElementById('myBadges').innerHTML = (profile.achievements || [])
+            .map(a => `<span class="badge badge-gold" title="Достижение получено">${a}</span>`).join('');
     }
 
     window.prepStatus = (element, text, color) => {
@@ -124,42 +124,57 @@
     };
 
     window.applyStatus = async () => {
-        if (!currentUser) return alert("Сначала войдите через Google!");
+        if (!currentUser) return alert("Войдите!");
         if (!tempStatus.text) return alert("Выберите статус!");
 
-        const { error } = await supabase
-            .from('profiles')
-            .update({ status: tempStatus.text, color: tempStatus.color })
-            .eq('id', currentUser.id);
+        // При сохранении даем +5 XP и проверяем на "Марафонца"
+        const { data: profile } = await supabase.from('profiles').select('xp, achievements').eq('id', currentUser.id).single();
+        let newXp = (profile.xp || 0) + 5;
+        let newAchievements = profile.achievements || [];
 
-        if (error) alert("Ошибка! Проверьте RLS политики.");
-        else { alert("Статус обновлен!"); fetchGroup(); }
+        if (newXp >= 50 && !newAchievements.includes(ACHIEVEMENT_RULES.MARATHON.id)) {
+            newAchievements.push(ACHIEVEMENT_RULES.MARATHON.id);
+            alert("🏆 Новое достижение: Марафонец!");
+        }
+
+        await supabase.from('profiles').update({ 
+            status: tempStatus.text, 
+            color: tempStatus.color,
+            xp: newXp,
+            achievements: newAchievements
+        }).eq('id', currentUser.id);
+
+        renderUI();
+        fetchData();
     };
 
-    async function fetchGroup() {
-        const { data, error } = await supabase.from('profiles').select('*').order('username', { ascending: true });
-        if (error) return;
-
-        const list = document.getElementById('groupList');
-        list.innerHTML = data.map(user => `
-            <div class="user-item">
-                <div class="status-dot" style="background: ${user.color || '#ccc'}"></div>
-                <div class="username">${user.username}</div>
-                <div class="status-tag">${user.status || 'Вне сети'}</div>
+    async function fetchData() {
+        const { data: allUsers } = await supabase.from('profiles').select('*').order('xp', { ascending: false });
+        
+        // Рендер рейтинга
+        document.getElementById('leaderboard').innerHTML = allUsers.slice(0, 5).map((user, index) => `
+            <div class="leaderboard-item">
+                <span class="rank">#${index + 1}</span>
+                <span class="username">${user.username}</span>
+                <span class="xp-tag">${user.xp || 0} XP</span>
             </div>
         `).join('');
 
-        if (currentUser) {
-            const me = data.find(u => u.id === currentUser.id);
-            const statusText = document.getElementById('currentStatusText');
-            if (me && statusText) {
-                statusText.innerText = me.status || 'не задан';
-            }
-        }
+        // Рендер списка группы
+        document.getElementById('groupList').innerHTML = allUsers.map(user => `
+            <div class="user-item">
+                <div class="status-dot" style="background: ${user.color || '#ccc'}"></div>
+                <div class="username">
+                    ${user.username}
+                    <div class="badge-list">${(user.achievements || []).map(a => `<span class="badge">${a.split(' ')[0]}</span>`).join('')}</div>
+                </div>
+                <div class="status-tag">${user.status || 'Вне сети'}</div>
+            </div>
+        `).join('');
     }
 
     checkUser();
-    setInterval(fetchGroup, 5000);
-</script>
+    setInterval(fetchData, 10000);
+    </script>
 </body>
 </html>
